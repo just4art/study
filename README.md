@@ -10,6 +10,19 @@ Each page is one self-contained `index.html` in its own folder, grouped by topic
 
 To add a page, put its `index.html` in `<topic>/<page-name>/` and add an entry to the root `index.html`.
 
+## Installed as an app
+
+The site can be added to a phone's home screen and then opens full screen and works offline.
+
+| File | What it does |
+|---|---|
+| `manifest.webmanifest` | App name, colours and icons |
+| `icon.svg`, `icons/` | Browser tab icon and home-screen icons |
+| `sw.js` | Keeps a copy of each page and the fonts for offline use; pages are fetched fresh whenever there is a connection |
+
+A new page needs the same `<head>` lines as the existing ones (manifest, icons, `theme-color`, the `apple-mobile-web-app-*` tags),
+the service worker registration at the end of `<body>`, and its path in the `PAGES` list in `sw.js`.
+
 ## Credits
 
 `llm/kimi-lineage/` is an interactive companion to the worklog

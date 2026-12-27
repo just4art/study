@@ -1,0 +1,18 @@
+{
+  "name": "Study",
+  "short_name": "Study",
+  "description": "Interactive study pages on machine learning, starting with LLM architecture.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F1413",
+  "theme_color": "#0F1413",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Store, update, retrieve", "short_name": "GPT-2 to Kimi K3", "url": "llm/kimi-lineage/" }
+  ]
+}

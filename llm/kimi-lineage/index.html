@@ -8,12 +8,23 @@
 <meta property="og:title" content="Store, update, retrieve: GPT-2 to Kimi K3">
 <meta property="og:description" content="What does the model keep, and how does it get it back? An interactive companion to ali's worklog &ldquo;22580: From GPT2 to Kimi3, Explained&rdquo;.">
 <meta property="og:type" content="article">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#FAFBF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161C1B" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>
-/* apply a saved theme choice before first paint; with no saved choice the page follows the system setting */
-try{var t=localStorage.getItem("kimi-lineage-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}
+/* apply a saved theme choice before first paint; with no saved choice the page follows the system setting.
+   the browser / status bar colour (theme-color) is set to match the top bar of the chosen theme. */
+function barColour(t){var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++)m[i].content=t==="dark"?"#161C1B":"#FAFBF8";}
+try{var t=localStorage.getItem("kimi-lineage-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);barColour(t);}}catch(e){}
 </script>
 <style>
 :root{
@@ -173,6 +184,8 @@ main{min-width:0}
 .rail a:hover{color:var(--ink);border-left-color:var(--ink)}
 .rail a.on{color:var(--ink);border-left-color:var(--store);font-weight:600}
 .rail a .yr{color:var(--ink3);font-size:10.5px}
+.rail a.rail-home{border-left:0;padding-left:0;margin-bottom:18px;color:var(--ink);font-weight:600}
+.rail a.rail-home:hover{text-decoration:underline;text-underline-offset:0.18em}
 
 /* ---------- sections ---------- */
 section{margin:0 0 92px;scroll-margin-top:24px}
@@ -717,6 +730,9 @@ section,.part-band,.ck,.gm{scroll-margin-top:calc(var(--stick) + 18px)}
   .rail a:hover{border-left-color:transparent}
   .rail a.on{background:var(--ink);color:var(--paper)}
   .rail a.on .yr{color:inherit;opacity:.7}
+  /* the way back to the contents page stays pinned at the left while the chips scroll under it */
+  .rail a.rail-home{position:sticky;left:0;z-index:1;margin:0 10px 0 0;padding:4px 9px;border:1px solid var(--ink);
+    background:var(--paper);box-shadow:-30px 0 0 var(--paper),7px 0 6px 1px var(--paper)}
 }
 @media print{
   .hud,.rail,.toasts,.practice,.arc{display:none!important}
@@ -788,6 +804,7 @@ section,.part-band,.ck,.gm{scroll-margin-top:calc(var(--stick) + 18px)}
 
 <div class="layout">
 <nav class="rail" aria-label="Sections">
+  <a class="rail-home" href="../../" aria-label="All study pages">&larr; Study</a>
   <div class="rail-t">Part 0 &middot; Primer</div>
   <a href="#p-big" class="on">0.1 What an LLM computes</a>
   <a href="#p-dot">0.2 Dot products</a>
@@ -3084,9 +3101,9 @@ function whenVisible(node, fn){
    8. RAIL SCROLLSPY
    ========================================================= */
 (function(){
-  var links=Array.prototype.slice.call(document.querySelectorAll(".rail a"));
+  var links=Array.prototype.slice.call(document.querySelectorAll('.rail a[href^="#"]'));
   var secs=links.map(function(a){ return document.querySelector(a.getAttribute("href")); });
-  var rail=document.querySelector(".rail"), cur=-1;
+  var rail=document.querySelector(".rail"), home=document.querySelector(".rail-home"), cur=-1;
   function upd(){
     var y=window.scrollY+140, best=0;
     secs.forEach(function(s,i){ if(s && s.offsetTop<=y) best=i; });
@@ -3095,7 +3112,9 @@ function whenVisible(node, fn){
     links.forEach(function(a,i){ a.classList.toggle("on", i===best); if(i===best) a.setAttribute("aria-current","true"); else a.removeAttribute("aria-current"); });
     // the rail scrolls on its own (sideways on narrow screens, vertically on short ones): keep the active link in view
     var a=links[best], ar=a.getBoundingClientRect(), rr=rail.getBoundingClientRect();
-    if(ar.left<rr.left+20||ar.right>rr.right-20) rail.scrollLeft+=ar.left-rr.left-28;
+    // on narrow screens the home chip is pinned at the left, so the active link has to clear it
+    var pad=(home&&getComputedStyle(home).position==="sticky")?home.getBoundingClientRect().right-rr.left+12:28;
+    if(ar.left<rr.left+pad-8||ar.right>rr.right-20) rail.scrollLeft+=ar.left-rr.left-pad;
     if(ar.top<rr.top||ar.bottom>rr.bottom) rail.scrollTop+=ar.top-rr.top-40;
   }
   var t=null;
@@ -4328,6 +4347,7 @@ $("hud-arc").addEventListener("click",function(){ if(arc.hidden) openArcade(); e
   b.addEventListener("click",function(){
     var next=isDark()?"light":"dark";
     root.setAttribute("data-theme",next);
+    barColour(next);
     try{ localStorage.setItem(TKEY,next); }catch(e){}
     paint();
   });
@@ -4348,5 +4368,9 @@ if(location.hash==="#arcade") openArcade();
 </script>
 
 
+<script>
+/* installed as an app, the site also works offline: the service worker keeps a copy of each page */
+if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("../../sw.js").catch(function(){});
+</script>
 </body>
 </html>
